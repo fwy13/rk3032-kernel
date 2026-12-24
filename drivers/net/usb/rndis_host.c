@@ -429,6 +429,12 @@ generic_rndis_bind(struct usbnet *dev, struct usb_interface *intf, int flags)
 		goto halt_fail_and_release;
 	}
 	memcpy(net->dev_addr, bp, ETH_ALEN);
+	if (!is_valid_ether_addr(net->dev_addr)) {
+		eth_hw_addr_random(net);
+		dev_warn(&intf->dev,
+			 "invalid RNDIS host MAC, using random address %pM\n",
+			 net->dev_addr);
+	}
 
 	/* set a nonzero filter to enable data transfers */
 	memset(u.set, 0, sizeof *u.set);
